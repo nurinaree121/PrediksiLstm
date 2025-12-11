@@ -1,0 +1,9 @@
+Flask
+Werkzeug
+pymysql
+pandas
+numpy
+tensorflow
+scikit-learn
+openpyxl
+xlrd

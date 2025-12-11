@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Sistem Prediksi Saham{% endblock %}</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css">
+    <style>
+        body {
+            background: #f5f6f8;
+            font-family: "Poppins", sans-serif;
+        }
+
+        /* SIDEBAR */
+        .sidebar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 100%;
+            width: 220px;
+            background: #0d6efd;
+            display: flex;
+            flex-direction: column;
+            z-index: 1020;
+        }
+        .sidebar .brand {
+            height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            color: #fff;
+            font-size: 16px;
+            background: #0b5ed7; /* sedikit lebih gelap untuk pemisah */
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+        .sidebar a {
+            display: block;
+            color: white;
+            padding: 12px 20px;
+            text-decoration: none;
+            transition: 0.2s;
+        }
+        .sidebar a:hover, 
+        .sidebar a.active {
+            background: rgba(255,255,255,0.2);
+            border-left: 4px solid #ffc107;
+            padding-left: 16px;
+        }
+
+        /* TOPBAR (logout) */
+        .topbar {
+            position: fixed;
+            top: 0;
+            left: 220px;
+            right: 0;
+            height: 60px;
+            background: #0d6efd;
+            display: flex;
+            justify-content: flex-end;
+            align-items: center;
+            padding: 0 20px;
+            color: white;
+            z-index: 1030;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+        }
+
+        /* CONTENT */
+        .content {
+            margin-left: 220px;
+            padding: 20px;
+            margin-top: 80px;
+            min-height: calc(100vh - 80px);
+        }
+
+        .card.shadow-sm {
+            border-radius: 8px;
+        }
+    </style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<div class="sidebar">
+    <div class="brand">Prediksi Saham</div>
+    {% if session['role'] == 'admin' %}
+        <a href="{{ url_for('admin_dashboard') }}" class="{% if request.endpoint == 'admin_dashboard' %}active{% endif %}">Dashboard</a>
+        <a href="{{ url_for('admin_train') }}" class="{% if request.endpoint == 'admin_train' %}active{% endif %}">Pelatihan</a>
+        <a href="{{ url_for('admin_test') }}" class="{% if request.endpoint == 'admin_test' %}active{% endif %}">Pengujian</a>
+        <a href="{{ url_for('admin_evaluation') }}" class="{% if request.endpoint == 'admin_evaluation' %}active{% endif %}">Evaluasi</a>
+        <a href="{{ url_for('admin_comparison') }}" class="{% if request.endpoint == 'admin_comparison' %}active{% endif %}">Model</a>
+    {% elif session['role'] == 'user' %}
+        <a href="{{ url_for('user_dashboard') }}" class="{% if request.endpoint == 'user_dashboard' %}active{% endif %}">Dashboard</a>
+        <a href="{{ url_for('user_predict') }}" class="{% if request.endpoint == 'user_predict' %}active{% endif %}">Prediksi</a>
+    {% endif %}
+</div>
+
+<!-- TOPBAR -->
+<div class="topbar">
+    <span class="me-3">Halo, {{ session.username }}</span>
+    <a href="{{ url_for('logout') }}" class="btn btn-sm btn-danger">Logout</a>
+</div>
+
+<!-- MAIN CONTENT -->
+<div class="content">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+        {% for category, message in messages %}
+            <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
+                {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        {% endfor %}
+    {% endif %}
+    {% endwith %}
+
+    {% block content %}{% endblock %}
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

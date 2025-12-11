@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}Dashboard Admin{% endblock %}
+{% block sidebar %}
+<li class="nav-item"><a href="{{ url_for('admin_dashboard') }}" class="nav-link">Dashboard</a></li>
+<li class="nav-item"><a href="{{ url_for('admin_train') }}" class="nav-link">Pelatihan Model</a></li>
+<li class="nav-item"><a href="{{ url_for('admin_test') }}" class="nav-link">Pengujian Model</a></li>
+<li class="nav-item"><a href="{{ url_for('admin_evaluation') }}" class="nav-link">Evaluasi</a></li>
+{% endblock %}
+
+{% block content %}
+<h2>Dashboard Admin</h2>
+<p>Selamat datang, {{ session.username }}. Gunakan sidebar untuk navigasi menu. Sistem ini memungkinkan Anda melakukan pelatihan model LSTM, pengujian, dan evaluasi</p>
+{% endblock %}

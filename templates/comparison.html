@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="container mt-4">
+    <h3 class="text-center mb-3">Perbandingan 4 Model Terakhir</h3>
+
+    {% if comparison_data %}
+    <table class="table table-bordered table-striped">
+        <thead class="table-dark">
+            <tr class="text-center">
+                <th>No</th>
+                <th>File Training</th>
+                <th>Epochs</th>
+                <th>Learning Rate</th>
+                <th>RMSE</th>
+                <th>MAPE (%)</th>
+                <th>Akurasi (%)</th>
+                <th>Waktu Evaluasi</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for row in comparison_data %}
+            <tr class="text-center">
+                <td>{{ loop.index }}</td>
+                <td>{{ row.filename }}</td>
+                <td>{{ row.epochs }}</td>
+                <td>{{ row.learning_rate }}</td>
+                <td>{{ "%.4f"|format(row.rmse) }}</td>
+                <td>{{ "%.2f"|format(row.mape) }}</td>
+                <td>{{ "%.2f"|format(row.akurasi) }}</td>
+                <td>{{ row.created_at }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+        <p class="text-center text-muted">Belum ada data evaluasi.</p>
+    {% endif %}
+</div>
+
+{% endblock %}

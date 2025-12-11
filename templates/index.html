@@ -1,0 +1,16 @@
+{% extends "base_public.html" %}
+
+{% block title %}Selamat Datang{% endblock %}
+
+{% block content %}
+<div class="text-center mt-5">
+    <h1>Selamat Datang di Sistem Prediksi Saham</h1>
+    <!-- <p class="lead">Website ini memungkinkan Anda melakukan pelatihan model LSTM, pengujian, evaluasi, dan prediksi harga saham.</p> -->
+    <p class="lead">Website prediksi close harga saham hari berikutnya.</p>
+    <a href="{{ url_for('user_predict') }}" class="btn btn-primary btn-lg mt-3">Mulai Prediksi Sekarang</a>
+    <!-- <div class="mt-4">
+        <a href="{{ url_for('register') }}" class="btn btn-success">Register</a>
+        <a href="{{ url_for('login') }}" class="btn btn-secondary">Login</a>
+    </div> -->
+</div>
+{% endblock %}

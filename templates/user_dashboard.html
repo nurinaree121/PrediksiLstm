@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard User{% endblock %}
+
+{% block sidebar %}
+<li class="nav-item"><a href="{{ url_for('user_dashboard') }}" class="nav-link active">Dashboard</a></li>
+<li class="nav-item"><a href="{{ url_for('user_predict') }}" class="nav-link">Prediksi</a></li>
+{% endblock %}
+
+{% block content %}
+<div class="main-wrap">
+
+  <h2 class="mb-3">Dashboard User</h2>
+  <p>Halo <strong>{{ session['username'] }}</strong>! Berikut hasil model terbaru dari admin:</p>
+
+  <!-- Informasi Model -->
+  <div class="mb-3">
+    <span><strong>Epoch:</strong> {{ epoch }}</span>
+    <span class="ms-3"><strong>Learning Rate:</strong> {{ learning_rate }}</span>
+  </div>
+
+  <!-- Evaluasi Terakhir -->
+  {% if last_evaluation %}
+  <div class="alert alert-info mt-3">
+    <strong>Evaluasi Terakhir:</strong><br>
+    RMSE = {{ "%.4f"|format(last_evaluation.rmse) }} |
+    Error Rata-rata = {{ "%.2f"|format(last_evaluation.mape) }}%<br>
+    <small class="text-muted">
+      Tanggal: {{ last_evaluation.created_at.strftime("%d-%m-%Y %H:%M") if last_evaluation.created_at else "–" }}
+    </small>
+  </div>
+  {% else %}
+    <p class="text-muted">Belum ada evaluasi model yang tersedia.</p>
+  {% endif %}
+
+  <!-- Hasil Pengujian Terbaru -->
+  {% if testing_data %}
+  <h3 class="mt-4">Hasil Pengujian Terbaru</h3>
+  <div class="table-wrapper" style="max-height:400px; overflow-y:auto;">
+    <table class="table table-bordered table-striped table-hover align-middle">
+      <thead class="table-primary">
+        <tr>
+          <th>Tanggal</th>
+          <th>Aktual</th>
+          <th>Prediksi</th>
+          <th>% Error</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for row in testing_data %}
+        <tr>
+          <td>{{ row.display_date or "-" }}</td>
+          <td>{{ "%.2f"|format(row.actual) if row.actual is not none else "-" }}</td>
+          <td>{{ "%.2f"|format(row.predicted) if row.predicted is not none else "-" }}</td>
+          <td>
+            {% if row.error_percentage is not none %}
+              {% if row.error_percentage < 10 %}
+                <span class="text-success fw-bold">{{ "%.2f"|format(row.error_percentage) }}%</span>
+              {% elif row.error_percentage < 20 %}
+                <span class="text-warning fw-bold">{{ "%.2f"|format(row.error_percentage) }}%</span>
+              {% else %}
+                <span class="text-danger fw-bold">{{ "%.2f"|format(row.error_percentage) }}%</span>
+              {% endif %}
+            {% else %}
+              -
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+    <p class="text-muted mt-2">Belum ada data pengujian tersedia.</p>
+  {% endif %}
+
+  <!-- Grafik Prediksi vs Aktual -->
+  {% if graph_file %}
+  <div class="mt-4 text-center">
+      <h4>Grafik Prediksi vs Aktual</h4>
+      <img src="{{ url_for('static', filename=graph_file) }}" 
+           alt="Grafik Prediksi vs Aktual" 
+           class="img-fluid border rounded shadow-sm" 
+           style="max-width:800px;">
+  </div>
+  {% endif %}
+
+</div>
+{% endblock %}

@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+
+{% block sidebar %}
+<li class="nav-item"><a href="{{ url_for('admin_dashboard') }}" class="nav-link">Dashboard</a></li>
+<li class="nav-item"><a href="{{ url_for('admin_train') }}" class="nav-link active">Pelatihan Model</a></li>
+<li class="nav-item"><a href="{{ url_for('admin_test') }}" class="nav-link">Pengujian Model</a></li>
+<li class="nav-item"><a href="{{ url_for('admin_evaluation') }}" class="nav-link">Evaluasi</a></li>
+{% endblock %}
+
+{% block content %}
+<h2>Pelatihan Model LSTM</h2>
+
+<form method="POST" enctype="multipart/form-data">
+    <div class="mb-3">
+        <label>Upload File Training (.csv,.xlsx,.xls)</label>
+        <input type="file" name="train_file" class="form-control" accept=".csv,.xlsx,.xls">
+    </div>
+
+    <!-- Upload & Preview -->
+    <button type="submit" name="action" value="preview" class="btn btn-secondary mb-3">Upload & Preview</button>
+
+    {% if training_id %}
+        <input type="hidden" name="training_id" value="{{ training_id }}">
+    {% endif %}
+
+    {% if preview is not none %}
+        <h5>Preview Data (Scroll untuk melihat semua baris):</h5>
+        <div style="max-height: 250px; overflow-y: auto; border:1px solid #ddd; padding:10px; margin-bottom:20px;">
+            <table class="table table-striped table-sm mb-0">
+                <thead>
+                    <tr>
+                        {% for col in preview.columns %}
+                        <th>{{ col }}</th>
+                        {% endfor %}
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for row in preview.values %}
+                    <tr>
+                        {% for item in row %}
+                        <td>{{ item }}</td>
+                        {% endfor %}
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        <button type="submit" name="action" value="preprocess" class="btn btn-info mb-3">Preprocessing & Preview</button>
+    {% endif %}
+
+    {% if processed_preview is not none %}
+        <h5>Hasil Preprocessing (Scroll untuk melihat semua baris):</h5>
+        <div style="max-height: 250px; overflow-y: auto; border:1px solid #ddd; padding:10px; margin-bottom:20px;">
+            <table class="table table-striped table-sm mb-0">
+                <thead>
+                    <tr>
+                        {% for col in processed_preview.columns %}
+                        <th>{{ col }}</th>
+                        {% endfor %}
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for row in processed_preview.values %}
+                    <tr>
+                        {% for item in row %}
+                        <td>{{ item }}</td>
+                        {% endfor %}
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <div class="mb-3">
+            <label>Epoch</label>
+            <input type="number" name="epochs" class="form-control" value="20" required>
+        </div>
+        <div class="mb-3">
+            <label>Learning Rate</label>
+            <input type="number" step="0.0001" name="learning_rate" class="form-control" value="0.001" required>
+        </div>
+        <button type="submit" name="action" value="train" class="btn btn-primary">Mulai Pelatihan</button>
+    {% endif %}
+</form>
+{% endblock %}

@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block title %}Evaluasi{% endblock %}
+
+{% block sidebar %}
+<li class="nav-item"><a href="{{ url_for('admin_dashboard') }}" class="nav-link">Dashboard</a></li>
+<li class="nav-item"><a href="{{ url_for('admin_train') }}" class="nav-link">Pelatihan Model</a></li>
+<li class="nav-item"><a href="{{ url_for('admin_test') }}" class="nav-link">Pengujian Model</a></li>
+<li class="nav-item"><a href="{{ url_for('admin_evaluation') }}" class="nav-link active">Evaluasi</a></li>
+{% endblock %}
+
+{% block content %}
+<h2>Evaluasi Model</h2>
+
+<form method="POST" class="mb-3">
+    <button type="submit" name="action" value="show" class="btn btn-secondary">Tampilkan Data Pengujian Terakhir</button>
+    {% if last_testing and last_testing.result_path %}
+    <button type="submit" name="action" value="evaluate" class="btn btn-primary">Hitung Evaluasi</button>
+    {% endif %}
+</form>
+
+{% if rmse or mape or accuracy %}
+<div class="mb-3">
+    {% if rmse %}<p><strong>RMSE:</strong> {{ rmse|round(4) }}</p>{% endif %}
+    {% if mape %}<p><strong>MAPE Rata-rata (%):</strong> {{ mape|round(2) }}</p>{% endif %}
+    {% if accuracy %}<p><strong>Akurasi Model (%):</strong> {{ accuracy|round(2) }}</p>{% endif %}
+</div>
+{% endif %}
+
+{% if test_data %}
+<div style="max-height: 250px; overflow-y: auto; border:1px solid #ddd; padding:10px;">
+    <table class="table table-striped table-sm mb-0">
+        <thead>
+            <tr>
+                <th>Tanggal</th>
+                <th>Aktual</th>
+                <th>Prediksi</th>
+                <th>Error (%)</th> <!-- langsung dari CSV -->
+            </tr>
+        </thead>
+        <tbody>
+            {% for row in test_data %}
+            <tr>
+                <td>{{ row.Tanggal or row.Date }}</td>
+                <td>{{ row.Aktual }}</td>
+                <td>{{ row.Prediksi }}</td>
+                <td>{{ row["Error (%)"]|round(2) }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+<p class="mt-2">Hanya menampilkan 5 baris pertama. Scroll untuk melihat sisanya.</p>
+{% endif %}
+{% endblock %}
